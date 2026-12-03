@@ -310,14 +310,14 @@ SPDX-License-Identifier: BSD-3-Clause-Clear -->
                   android:knownActivityEmbeddingCerts="@array/config_known_host_certs"
                   android:taskAffinity="com.android.settings.root" />
 
-        <!-- Penguin Laboratory opens the PenguinOS pages it links to through this -->
-        <activity android:name=".custom.lab.PenguinLabLinkActivity"
+        <!-- PredatorWings opens the PredatorOS pages it links to through this -->
+        <activity android:name=".custom.wings.PredatorWingsLinkActivity"
                   android:exported="true"
                   android:permission="android.permission.WRITE_SECURE_SETTINGS"
                   android:theme="@style/Theme.SubSettings"
                   android:taskAffinity="com.android.settings.root">
             <intent-filter>
-                <action android:name="com.android.settings.action.PENGUIN_LAB_LINK" />
+                <action android:name="com.android.settings.action.PREDATOR_WINGS_LINK" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

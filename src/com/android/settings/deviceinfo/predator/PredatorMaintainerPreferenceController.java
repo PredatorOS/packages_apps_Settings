@@ -1,20 +1,10 @@
 /*
- * Copyright (C) 2019 The LineageOS Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Copyright (C) 2026 The PenguinOS Project
+ * Copyright (C) 2026 The PredatorOS Project
+ * SPDX-License-Identifier: Apache-2.0
  */
 
-package com.android.settings.deviceinfo.penguin;
+package com.android.settings.deviceinfo.predator;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -43,24 +33,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
 
 /**
- * Shows the device maintainer, and calls them the official maintainer only when the device is on
- * the official list and the system is signed with one of the keys listed for it.
- *
- * <p>The list maps each official codename to the SHA-256 fingerprints of its maintainer's platform
- * certificates, for example {@code {"caihong": ["232F57...BDA8"]}}.
+ * Shows the PredatorOS device maintainer and verifies official signing keys against
+ * PredatorOS/OTA/main/official_devices.json.
  */
-public class PenguinMaintainerPreferenceController extends BasePreferenceController {
+public class PredatorMaintainerPreferenceController extends BasePreferenceController {
 
-    private static final String TAG = "PenguinMaintainerPreferenceController";
+    private static final String TAG = "PredatorMaintainerPreferenceController";
 
     private static final String OFFICIAL_DEVICES_URL =
-            "https://raw.githubusercontent.com/Project-PenguinOS/OTA/main/official_devices.json";
-    private static final String PROP_DEVICE = "ro.aospa.device";
+            "https://raw.githubusercontent.com/PredatorOS/OTA/main/official_devices.json";
+    private static final String PROP_DEVICE = "ro.predator.device";
+    private static final String PROP_DEVICE_FALLBACK = "ro.aospa.device";
+    private static final String PROP_MAINTAINER = "ro.predator.maintainer";
+    private static final String PROP_MAINTAINER_FALLBACK = "ro.aospa.maintainer";
     private static final int TIMEOUT_MS = 10_000;
     private static final int MAX_LIST_BYTES = 64 * 1024;
 
-    // The last answer is kept per build, so the title stays right offline.
-    private static final String PREFS = "penguin_official_build";
+    private static final String PREFS = "predator_official_build";
     private static final String KEY_BUILD = "build_fingerprint";
     private static final String KEY_STATE = "state";
 
@@ -70,7 +59,7 @@ public class PenguinMaintainerPreferenceController extends BasePreferenceControl
 
     private boolean mChecked;
 
-    public PenguinMaintainerPreferenceController(Context context, String key) {
+    public PredatorMaintainerPreferenceController(Context context, String key) {
         super(context, key);
     }
 
@@ -79,9 +68,21 @@ public class PenguinMaintainerPreferenceController extends BasePreferenceControl
         return AVAILABLE;
     }
 
+    private String resolveMaintainer() {
+        String prop = SystemProperties.get(PROP_MAINTAINER, "");
+        if (!TextUtils.isEmpty(prop)) {
+            return prop.replace('_', ' ');
+        }
+        String fallback = SystemProperties.get(PROP_MAINTAINER_FALLBACK, "");
+        if (!TextUtils.isEmpty(fallback)) {
+            return fallback.replace('_', ' ');
+        }
+        return mContext.getString(R.string.penguin_maintainer);
+    }
+
     @Override
     public CharSequence getSummary() {
-        String maintainer = mContext.getString(R.string.penguin_maintainer);
+        String maintainer = resolveMaintainer();
         return TextUtils.isEmpty(maintainer)
                 ? mContext.getString(R.string.maintainer_unknown) : maintainer;
     }
@@ -104,7 +105,7 @@ public class PenguinMaintainerPreferenceController extends BasePreferenceControl
     }
 
     private void bind(Preference preference, int state) {
-        String maintainer = mContext.getString(R.string.penguin_maintainer);
+        String maintainer = resolveMaintainer();
         if (state == STATE_OFFICIAL) {
             preference.setTitle(R.string.maintainer_official);
             preference.setSummary(getSummary());
@@ -120,7 +121,10 @@ public class PenguinMaintainerPreferenceController extends BasePreferenceControl
     }
 
     private int checkOfficial() {
-        String device = SystemProperties.get(PROP_DEVICE);
+        String device = SystemProperties.get(PROP_DEVICE, "");
+        if (TextUtils.isEmpty(device)) {
+            device = SystemProperties.get(PROP_DEVICE_FALLBACK, "");
+        }
         if (TextUtils.isEmpty(device)) {
             return STATE_UNOFFICIAL;
         }

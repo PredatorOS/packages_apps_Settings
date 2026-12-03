@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The PredatorOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="predator_os_brand" translatable="false">PredatorOS</string>
+    <string name="predator_wings_title">PredatorWings</string>
+    <string name="predator_wings_summary">Bilah status, Setelan Cepat, layar kunci, dan kustomisasi sistem</string>
+    <string name="predator_version_title">Versi PredatorOS</string>
+    <string name="predator_android_tag_format">Android %1$s</string>
+    <string name="predator_spec_version_label">Versi</string>
+    <string name="predator_spec_maintainer_label">Maintainer</string>
+    <string name="predator_spec_chipset_label">Chipset</string>
+    <string name="predator_spec_memory_label">RAM · Penyimpanan</string>
+</resources>

@@ -155,17 +155,6 @@
             settings:controller="com.android.settings.system.ResetPreferenceController"/>
 
         <Preference
-            android:key="penguin_laboratory"
-            android:title="@string/penguin_laboratory_title"
-            android:summary="@string/penguin_laboratory_summary"
-            android:icon="@drawable/ic_settings_experimental"
-            android:order="89">
-            <intent
-                android:targetPackage="com.penguin.laboratory"
-                android:targetClass="com.penguin.laboratory.LaboratoryActivity" />
-        </Preference>
-
-        <Preference
             android:key="other_settings"
             android:title="@string/other_settings"
             android:icon="@drawable/ic_settings_other"

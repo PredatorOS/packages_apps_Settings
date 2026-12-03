@@ -78,7 +78,7 @@
     <string name="dynamic_island_cards_title">Cards</string>
     <string name="dynamic_island_engine_category_title">Island</string>
     <string name="dynamic_island_engine_title">Island style</string>
-    <string name="dynamic_island_engine_penguin">Penguin</string>
+    <string name="dynamic_island_engine_penguin">Predator</string>
     <string name="dynamic_island_engine_lunaris">Lunaris Bar</string>
     <string name="dynamic_island_lunaris_bar_summary">Appearance, colors, music, motion and cards of Lunaris Bar</string>
     <string name="media_seekbar_style_title">Media seekbar style</string>
@@ -127,7 +127,7 @@
     <string name="dynamic_island_recent_apps_title">Recent apps</string>
     <string name="dynamic_island_recent_apps_summary">Show the app you switched from</string>
 
-    <string name="penguin_laboratory_title">Penguin Laboratory</string>
+    <string name="penguin_laboratory_title">PredatorWings</string>
     <string name="penguin_laboratory_summary">Styles, experiments, edge lighting and more</string>
 
     <!-- Taskbar settings (tablets) -->

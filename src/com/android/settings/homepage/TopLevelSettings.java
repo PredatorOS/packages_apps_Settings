@@ -1,11 +1,12 @@
 /*
  * Copyright (C) 2018 The Android Open Source Project
+ * Copyright (C) 2026 The PredatorOS Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ *      http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -23,7 +24,6 @@ import android.app.ActivityManager;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.res.Configuration;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.provider.SearchIndexableResource;
 import android.text.TextUtils;
@@ -41,35 +41,25 @@ import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceScreen;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.window.embedding.ActivityEmbeddingController;
-import android.util.Log;
 
 import com.android.settings.R;
-import com.android.settings.Utils;
 import com.android.settings.activityembedding.ActivityEmbeddingRulesController;
 import com.android.settings.activityembedding.ActivityEmbeddingUtils;
+import com.android.settings.core.RoundCornerPreferenceAdapter;
 import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.dashboard.DashboardFragment;
 import com.android.settings.overlay.FeatureFactory;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settings.support.SupportPreferenceController;
+import com.android.settings.utils.DesktopSettingsUtils;
 import com.android.settings.widget.HomepagePreference;
 import com.android.settings.widget.HomepagePreferenceLayoutHelper.HomepagePreferenceLayout;
 import com.android.settingslib.core.instrumentation.Instrumentable;
 import com.android.settingslib.drawer.Tile;
 import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.widget.SettingsThemeHelper;
-import com.android.settingslib.widget.LayoutPreference;
-import com.android.settings.widget.EntityHeaderController;
-import androidx.recyclerview.widget.GridLayoutManager;
-import android.provider.Settings;
-import androidx.preference.PreferenceGroupAdapter;
-
 
 import java.util.List;
-
-
-import java.util.HashMap;
-import java.util.Map;
 
 @SearchIndexable(forTarget = MOBILE)
 public class TopLevelSettings extends DashboardFragment implements SplitLayoutListener,
@@ -85,33 +75,6 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     private boolean mScrollNeeded = true;
     private boolean mFirstStarted = true;
     private ActivityEmbeddingController mActivityEmbeddingController;
-
-    private int declanXafterlifeStyle() {
-        return Settings.System.getInt(getContentResolver(), "afl_dashboard_style", 0);
-    }
-
-    public static final String[] CHANGE_LAYOUT_AND_ORDER_KEYS = {
-        "dashboard_tile_pref_com.oneplus.extras.DeviceSettings",
-        "dashboard_tile_pref_org.lineageos.settings.device",
-        "dashboard_tile_pref_org.lineageos.settings",
-        "dashboard_tile_pref_org.omnirom.devices",
-        "dashboard_tile_pref_org.omnirom.device",
-        "dashboard_tile_pref_com.poco.parts",
-        "dashboard_tile_pref_com.xiaomi.parts",
-        "dashboard_tile_pref_com.asus.zenparts"
-    };
-
-    public static final String[] CHANGE_LAYOUT_KEYS = {
-        "top_level_google",
-        "dashboard_tile_pref_com.google.android.apps.wellbeing.settings.TopLevelSettingsActivity",
-        "top_level_wellbeing",
-    };
-
-    public static final int[] LAYOUTS_N = {
-        R.layout.pengu_card_google,
-        R.layout.pengu_card_wellbeing,
-        R.layout.pengu_card_wellbeing
-    };
 
     public TopLevelSettings() {
         final Bundle args = new Bundle();
@@ -251,74 +214,9 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     }
 
     @Override
-    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        super.onCreatePreferences(savedInstanceState, rootKey);
-        onSetPrefCard();
-    }
-
-    @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         highlightPreferenceIfNeeded();
-    }
-
-private void onSetPrefCard() {
-        final PreferenceScreen screen = getPreferenceScreen();
-        if (screen == null) return;
-
-        Map<String, Integer> layoutMapStyle0 = new HashMap<>();
-        layoutMapStyle0.put("internet_settingso", R.layout.pengu_cardview_single_left);
-        layoutMapStyle0.put("internet_settings", R.layout.pengu_cardview_single_right);
-        layoutMapStyle0.put("tether_settings", R.layout.pengu_cardview_single_left);
-        layoutMapStyle0.put("top_level_connected_devices", R.layout.pengu_cardview_single_right);
-        layoutMapStyle0.put("top_level_communal", R.layout.pengu_card_top);
-        layoutMapStyle0.put("top_level_apps", R.layout.pengu_card_top);
-        layoutMapStyle0.put("top_level_notifications", R.layout.pengu_card_mid);
-        layoutMapStyle0.put("top_level_priority_modes", R.layout.pengu_card_bot);
-        layoutMapStyle0.put("top_level_battery", R.layout.pengu_card_top);
-        layoutMapStyle0.put("top_level_storage", R.layout.pengu_card_mid);
-        layoutMapStyle0.put("top_level_sound", R.layout.pengu_card_mid);
-        layoutMapStyle0.put("top_level_display", R.layout.pengu_card_bot);
-        layoutMapStyle0.put("ftop_level_wallpapers", R.layout.pengu_card_top);
-        layoutMapStyle0.put("top_level_accessibility", R.layout.pengu_card_mid);
-        layoutMapStyle0.put("top_level_security", R.layout.pengu_card_mid);
-        layoutMapStyle0.put("top_level_location", R.layout.pengu_card_mid);
-        layoutMapStyle0.put("top_level_emergency", R.layout.pengu_card_bot);
-        layoutMapStyle0.put("top_level_accounts", R.layout.pengu_card_top);
-        layoutMapStyle0.put("top_level_system", R.layout.pengu_card_mid);
-        layoutMapStyle0.put("top_level_about_device", R.layout.pengu_card_bot);
-        layoutMapStyle0.put("top_level_support", R.layout.pengu_card_bot);
-        int defaultLayoutStyle0 = R.layout.pengu_card_mid;
-
-        applyLayoutsToPreferences(screen, layoutMapStyle0, defaultLayoutStyle0);
-
-        for (int i = 0; i < CHANGE_LAYOUT_KEYS.length; i++) {
-            Preference preference = findPreference(CHANGE_LAYOUT_KEYS[i]);
-            if (preference != null) {
-                if (i < LAYOUTS_N.length) {
-                    preference.setLayoutResource(LAYOUTS_N[i]);
-                }
-            }
-        }
-    }
-
-    private void applyLayoutsToPreferences(PreferenceGroup group, Map<String, Integer> layoutMap, int defaultLayout) {
-        if (group == null) return;
-        for (int i = 0; i < group.getPreferenceCount(); i++) {
-            Preference preference = group.getPreference(i);
-
-            if (preference instanceof PreferenceGroup) {
-                applyLayoutsToPreferences((PreferenceGroup) preference, layoutMap, defaultLayout);
-            } else {
-                String key = preference.getKey();
-                if (declanXafterlifeStyle() == 0) {
-                    int layout = layoutMap.getOrDefault(key, defaultLayout);
-                    preference.setLayoutResource(layout);
-                } else {
-                    preference.setLayoutResource(defaultLayout);
-                }
-            }
-        }
     }
 
     @Override
@@ -342,45 +240,7 @@ private void onSetPrefCard() {
             Bundle savedInstanceState) {
         RecyclerView recyclerView = super.onCreateRecyclerView(inflater, parent,
                 savedInstanceState);
-        recyclerView.setVerticalScrollBarEnabled(false);
-        recyclerView.setHorizontalScrollBarEnabled(false);
         recyclerView.setPadding(mPaddingHorizontal, 0, mPaddingHorizontal, 0);
-        if (declanXafterlifeStyle() == 0) {
-            GridLayoutManager layoutManager = new GridLayoutManager(getActivity(), 2);
-
-            layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
-                @Override
-                public int getSpanSize(int position) {
-                    RecyclerView.Adapter adapter = getListView().getAdapter();
-                    if (adapter == null) {
-                        return 2;
-                    }
-
-                    final Preference preference = ((PreferenceGroupAdapter) adapter).getItem(position);
-
-                    if (preference instanceof PreferenceCategory) {
-                        return 2;
-                    }
-
-                    String key = preference.getKey();
-                    if (key == null) {
-                        return 2;
-                    }
-
-                    switch (key) {
-                        case "internet_settingso":
-                        case "internet_settings":
-                        case "tether_settings":
-                        case "top_level_connected_devices":
-                            return 1;
-
-                        default:
-                            return 2;
-                    }
-                }
-            });
-            recyclerView.setLayoutManager(layoutManager);
-        }
         return recyclerView;
     }
 
@@ -470,7 +330,7 @@ private void onSetPrefCard() {
             return mHighlightMixin.onCreateAdapter(this, preferenceScreen, mScrollNeeded);
         }
 
-        return super.onCreateAdapter(preferenceScreen);
+        return new RoundCornerPreferenceAdapter(preferenceScreen);
     }
 
     @Override
@@ -516,7 +376,13 @@ private void onSetPrefCard() {
     }
 
     private static int getPreferenceLayoutResId(Context context) {
-        return R.xml.top_level_settings;
+        if (DesktopSettingsUtils.shouldShowTopLevelDeviceCategory(context)) {
+            return R.xml.top_level_settings_expressive_desktop;
+        }
+
+        return SettingsThemeHelper.isExpressiveTheme(context)
+                ? R.xml.top_level_settings_expressive
+                : R.xml.top_level_settings;
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =

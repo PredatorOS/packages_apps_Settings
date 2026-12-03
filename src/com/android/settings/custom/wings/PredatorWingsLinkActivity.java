@@ -1,9 +1,10 @@
 /*
  * Copyright (C) 2026 The PenguinOS Project
+ * Copyright (C) 2026 The PredatorOS Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package com.android.settings.custom.lab;
+package com.android.settings.custom.wings;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -13,11 +14,11 @@ import com.android.settings.SubSettings;
 import java.util.Set;
 
 /**
- * Opens one of Settings' PenguinOS pages for Penguin Laboratory, which links to them from its
- * tabs. Only callers holding WRITE_SECURE_SETTINGS can start it, and only the pages listed here
- * can be opened.
+ * Opens one of Settings' PredatorOS customization pages for PredatorWings, which links to them
+ * from its tabs. Only callers holding WRITE_SECURE_SETTINGS can start it, and only the pages
+ * listed here can be opened.
  */
-public class PenguinLabLinkActivity extends SubSettings {
+public class PredatorWingsLinkActivity extends SubSettings {
 
     private static final String EXTRA_FRAGMENT = "fragment";
     private static final String EXTRA_TITLE = "title";
