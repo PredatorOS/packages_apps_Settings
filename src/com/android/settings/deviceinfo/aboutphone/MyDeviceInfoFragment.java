@@ -17,7 +17,7 @@
 
 package com.android.settings.deviceinfo.aboutphone;
 
-import static com.android.settings.Utils.getMainExecutor;
+import static androidx.core.content.ContextCompat.getMainExecutor;
 
 import android.app.Activity;
 import android.app.settings.SettingsEnums;
