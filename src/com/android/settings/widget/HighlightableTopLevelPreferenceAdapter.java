@@ -281,7 +281,7 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
             summary.setTextColor(mSummaryColorHighlight);
         }
         final ImageView iconView = v.findViewById(android.R.id.icon);
-        if (iconView != null) {
+        if (iconView != null && !SettingsThemeHelper.isExpressiveTheme(v.getContext())) {
             final Drawable drawable = iconView.getDrawable();
             if (drawable != null) {
                 drawable.setTint(mIconColorHighlight);
@@ -308,7 +308,7 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
             summary.setTextColor(mSummaryColorNormal);
         }
         final ImageView iconView = v.findViewById(android.R.id.icon);
-        if (iconView != null) {
+        if (iconView != null && !SettingsThemeHelper.isExpressiveTheme(v.getContext())) {
             final Drawable drawable = iconView.getDrawable();
             if (drawable != null) {
                 drawable.setTint(mIconColorNormal);

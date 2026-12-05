@@ -17,7 +17,6 @@
 package com.android.settings.connecteddevice;
 
 import android.content.Context;
-import androidx.preference.Preference;
 
 import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
@@ -37,17 +36,8 @@ public class TopLevelConnectedDevicesPreferenceController extends BasePreference
     }
 
     @Override
-    public void updateState(Preference preference) {
-        super.updateState(preference);
-        if (preference != null) {
-            preference.setTitle(mContext.getText(R.string.connected_devices_dashboard_title));
-            preference.setSummary("");
-        }
-    }
-
-    @Override
     public CharSequence getSummary() {
-        return null;
+        return mContext.getText(R.string.connected_devices_dashboard_default_summary);
     }
 }
 // LINT.ThenChange(ConnectedDeviceDashboardScreen.kt)

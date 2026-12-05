@@ -265,7 +265,9 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
                         : R.dimen.homepage_preference_icon_padding_start);
                 mTextPaddingStart = getResources().getDimensionPixelSize(isTwoPane
                         ? R.dimen.homepage_preference_text_padding_start_two_pane
-                        : R.dimen.homepage_preference_text_padding_start);
+                        : SettingsThemeHelper.isExpressiveTheme(getContext())
+                                ? R.dimen.homepage_preference_text_padding_start_expressive
+                                : R.dimen.homepage_preference_text_padding_start);
             }
 
             @Override

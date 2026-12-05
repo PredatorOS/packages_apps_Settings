@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.SystemProperties
+import android.provider.Settings
 import android.util.AttributeSet
 import android.view.View
 import android.widget.TextView
@@ -69,7 +70,9 @@ class PredatorTopMenuPreference @JvmOverloads constructor(
         }
 
         val aboutSummary = holder.findViewById(R.id.predator_top_about_summary) as? TextView
-        aboutSummary?.text = Build.MODEL
+        val deviceName =
+            Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
+        aboutSummary?.text = if (!deviceName.isNullOrBlank()) deviceName else Build.MODEL
         holder.findViewById(R.id.predator_top_about_card)?.setOnClickListener {
             val intent = Intent().setComponent(
                 ComponentName(

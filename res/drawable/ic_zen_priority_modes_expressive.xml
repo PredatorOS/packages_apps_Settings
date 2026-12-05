@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   Copyright (C) 2025 The Android Open Source Project
 
@@ -13,13 +14,7 @@
   See the License for the specific language governing permissions and
   limitations under the License.
   -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <item
-        android:width="@dimen/dashboard_tile_foreground_image_size"
-        android:height="@dimen/dashboard_tile_foreground_image_size"
-        android:gravity="center"
-        android:drawable="@drawable/ic_settings_modes"
-        android:tint="@color/homepage_subicon_bg" />
-
-</layer-list>
+<com.android.settings.widget.TintDrawable
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_settings_modes"
+    android:tint="@color/homepage_modes_foreground" />

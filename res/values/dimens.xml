@@ -69,7 +69,7 @@
     <dimen name="actionbar_subsettings_contentInsetStart">72dp</dimen>
 
     <!-- Dashboard image tile size -->
-    <dimen name="dashboard_tile_image_size">42dp</dimen>
+    <dimen name="dashboard_tile_image_size">40dp</dimen>
     <dimen name="dashboard_padding_bottom">16dp</dimen>
 
     <!-- Dashboard foreground image size -->
@@ -77,7 +77,7 @@
     <dimen name="dashboard_tile_foreground_image_size_pers">24dp</dimen>
 
     <!-- Dashboard foreground image inset (from background edge to foreground edge) -->
-    <dimen name="dashboard_tile_foreground_image_inset">7dp</dimen>
+    <dimen name="dashboard_tile_foreground_image_inset">8dp</dimen>
     <dimen name="dashboard_tile_foreground_image_inset_pers">9.5dp</dimen>
 
     <!-- Preference icon foreground image inset (from background edge to foreground edge) -->
