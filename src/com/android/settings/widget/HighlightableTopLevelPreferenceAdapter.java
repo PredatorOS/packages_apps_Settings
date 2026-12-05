@@ -120,6 +120,9 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
 
     @VisibleForTesting
     void updateBackground(PreferenceViewHolder holder, int position) {
+        if (getItem(position) instanceof androidx.preference.PreferenceCategory) {
+            return;
+        }
         if (!isHighlightNeeded()) {
             removeHighlightBackground(holder, position);
             return;

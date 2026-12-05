@@ -11,10 +11,10 @@
     android:orientation="vertical"
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
-    android:paddingTop="8dp"
+    android:paddingTop="6dp"
     android:paddingBottom="4dp">
 
-    <!-- Top Wide Bento Card: PredatorWings -->
+    <!-- Top Wide Hero Bento Card: PredatorWings (Monet PrimaryContainer) -->
     <LinearLayout
         android:id="@+id/predator_top_wings_card"
         android:layout_width="match_parent"
@@ -26,16 +26,16 @@
         android:gravity="center_vertical"
         android:minHeight="84dp"
         android:orientation="horizontal"
-        android:paddingStart="18dp"
-        android:paddingTop="14dp"
-        android:paddingEnd="18dp"
-        android:paddingBottom="14dp">
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="16dp">
 
         <FrameLayout
-            android:layout_width="54dp"
-            android:layout_height="54dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="@drawable/predator_icon_badge"
-            android:padding="12dp">
+            android:padding="11dp">
 
             <ImageView
                 android:layout_width="match_parent"
@@ -49,32 +49,65 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/predator_wings_card_title"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/predator_wings_title"
-                android:textColor="@color/settingslib_materialColorOnSurface"
-                android:textSize="19sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/predator_wings_card_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/predator_wings_title"
+                    android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/predator_wings_version_pill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/predator_version_pill_bg"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2dp"
+                    android:textColor="@color/settingslib_materialColorOnPrimary"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/predator_wings_card_summary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="3dp"
+                android:alpha="0.85"
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="@string/predator_wings_summary"
-                android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                android:textSize="13sp" />
+                android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
+                android:textSize="12.5sp" />
         </LinearLayout>
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:alpha="0.7"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_predator_chevron_right"
+            android:tint="@color/settingslib_materialColorOnPrimaryContainer" />
     </LinearLayout>
 
     <!-- Bottom Split Bento Cards: About phone + System -->
@@ -94,16 +127,32 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
-            android:minHeight="64dp"
+            android:minHeight="66dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
+            android:paddingStart="14dp"
             android:paddingTop="12dp"
-            android:paddingEnd="14dp"
+            android:paddingEnd="10dp"
             android:paddingBottom="12dp">
+
+            <FrameLayout
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/predator_squircle_badge"
+                android:padding="7dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_settings_about_device_filled"
+                    android:tint="@color/settingslib_materialColorOnSecondaryContainer" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -114,7 +163,7 @@
                     android:maxLines="1"
                     android:text="@string/about_settings"
                     android:textColor="@color/settingslib_materialColorOnSurface"
-                    android:textSize="14sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -125,16 +174,16 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginStart="8dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:alpha="0.45"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_settings_about_device_filled"
-                android:tint="@color/settingslib_materialColorPrimary" />
+                android:src="@drawable/ic_predator_chevron_right"
+                android:tint="@color/settingslib_materialColorOnSurfaceVariant" />
         </LinearLayout>
 
         <LinearLayout
@@ -147,16 +196,32 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
-            android:minHeight="64dp"
+            android:minHeight="66dp"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
+            android:paddingStart="14dp"
             android:paddingTop="12dp"
-            android:paddingEnd="14dp"
+            android:paddingEnd="10dp"
             android:paddingBottom="12dp">
+
+            <FrameLayout
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/predator_squircle_badge"
+                android:padding="7dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_settings_system_dashboard_filled"
+                    android:tint="@color/settingslib_materialColorOnSecondaryContainer" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -167,7 +232,7 @@
                     android:maxLines="1"
                     android:text="@string/header_category_system"
                     android:textColor="@color/settingslib_materialColorOnSurface"
-                    android:textSize="14sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -178,16 +243,16 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                    android:textSize="12sp" />
+                    android:textSize="11.5sp" />
             </LinearLayout>
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginStart="8dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:alpha="0.45"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_settings_system_dashboard_filled"
-                android:tint="@color/settingslib_materialColorPrimary" />
+                android:src="@drawable/ic_predator_chevron_right"
+                android:tint="@color/settingslib_materialColorOnSurfaceVariant" />
         </LinearLayout>
     </LinearLayout>
 

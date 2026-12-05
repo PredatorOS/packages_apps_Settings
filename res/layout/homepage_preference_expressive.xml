@@ -21,7 +21,7 @@
     android:layout_height="wrap_content"
     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
-    android:minHeight="72dp"
+    android:minHeight="68dp"
     android:gravity="center_vertical"
     android:background="?android:attr/selectableItemBackground"
     android:clipToPadding="false"
@@ -50,10 +50,10 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
         android:paddingStart="@dimen/homepage_preference_text_padding_start_expressive"
-        android:paddingEnd="16dp">
+        android:paddingEnd="8dp">
 
         <TextView
             android:id="@android:id/title"
@@ -88,7 +88,7 @@
         android:layout_height="wrap_content"
         android:visibility="gone"
         android:layout_gravity="center|end"
-        android:layout_marginEnd="16dp">
+        android:layout_marginEnd="6dp">
 
         <ImageView
             android:id="@+id/alert_unnumbered"
@@ -128,4 +128,14 @@
         </FrameLayout>
 
     </FrameLayout>
+
+    <ImageView
+        android:id="@+id/predator_row_chevron"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="14dp"
+        android:alpha="0.45"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_predator_chevron_right"
+        android:tint="@color/settingslib_materialColorOnSurfaceVariant"/>
 </LinearLayout>

@@ -6,11 +6,37 @@
 <resources>
     <string name="predator_os_brand" translatable="false">PredatorOS</string>
     <string name="predator_wings_title">PredatorWings</string>
-    <string name="predator_wings_summary">Bilah status, Setelan Cepat, layar kunci, dan kustomisasi sistem</string>
+    <string name="predator_wings_summary">Bilah status, Setelan Cepat, layar kunci &amp; kustomisasi</string>
     <string name="predator_version_title">Versi PredatorOS</string>
     <string name="predator_android_tag_format">Android %1$s</string>
     <string name="predator_spec_version_label">Versi</string>
     <string name="predator_spec_maintainer_label">Maintainer</string>
     <string name="predator_spec_chipset_label">Chipset</string>
     <string name="predator_spec_memory_label">RAM · Penyimpanan</string>
+
+    <!-- Settings Homepage Bento & Section Headers -->
+    <string name="predator_cat_quick_controls">Kontrol cepat</string>
+    <string name="predator_cat_experience">Aplikasi &amp; suara</string>
+    <string name="predator_cat_privacy">Keamanan &amp; privasi</string>
+    <string name="predator_cat_accounts">Sandi &amp; akun</string>
+    <string name="predator_cat_more">Aksesibilitas &amp; dukungan</string>
+
+    <string name="predator_bento_network">Jaringan</string>
+    <string name="predator_bento_devices">Perangkat</string>
+    <string name="predator_bento_wallpaper">Wallpaper</string>
+    <string name="predator_bento_wallpaper_sub">Warna &amp; gaya</string>
+    <string name="predator_bento_display">Tampilan</string>
+    <string name="predator_bento_wifi">Wi‑Fi</string>
+    <string name="predator_bento_mobile">Seluler</string>
+    <string name="predator_bento_airplane">Pesawat</string>
+    <string name="predator_bento_on">Aktif</string>
+    <string name="predator_bento_off">Mati</string>
+    <string name="predator_bento_bt_on">Bluetooth aktif</string>
+    <string name="predator_bento_bt_off">Bluetooth mati</string>
+    <string name="predator_bento_charging">Mengisi</string>
+    <string name="predator_bento_full">Penuh</string>
+    <string name="predator_bento_battery_ok">Aktif</string>
+    <string name="predator_bento_storage_free">%1$s tersisa</string>
+    <string name="predator_bento_dark">Gelap</string>
+    <string name="predator_bento_light">Terang</string>
 </resources>

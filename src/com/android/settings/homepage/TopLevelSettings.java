@@ -199,6 +199,19 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
         super.onStart();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        final Preference topMenu = findPreference("predator_top_menu");
+        if (topMenu instanceof com.android.settings.predator.PredatorTopMenuPreference) {
+            ((com.android.settings.predator.PredatorTopMenuPreference) topMenu).refresh();
+        }
+        final Preference bento = findPreference("predator_bento_dashboard");
+        if (bento instanceof com.android.settings.predator.PredatorBentoDashboardPreference) {
+            ((com.android.settings.predator.PredatorBentoDashboardPreference) bento).refresh();
+        }
+    }
+
     private boolean isOnlyOneActivityInTask() {
         final ActivityManager.RunningTaskInfo taskInfo = getSystemService(ActivityManager.class)
                 .getRunningTasks(1).get(0);

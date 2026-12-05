@@ -21,6 +21,7 @@
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:key="top_level_settings">
 
+    <!-- PredatorOS Hero Bento: PredatorWings + About phone | System -->
     <com.android.settings.predator.PredatorTopMenuPreference
         android:key="predator_top_menu"
         android:order="-160"
@@ -28,56 +29,38 @@
 
     <!-- Google Account / Services card -->
     <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-140"
+        android:order="-145"
         android:key="top_level_account_category"/>
 
-    <!-- Connectivity -->
-    <com.android.settingslib.widget.UntitledPreferenceCategory
+    <!-- 3x2 Live Bento Dashboard: Network|Devices, Battery|Storage (live bars), Wallpaper|Display -->
+    <com.android.settings.predator.PredatorBentoDashboardPreference
+        android:key="predator_bento_dashboard"
         android:order="-130"
-        android:key="top_level_connectivity_category">
-        <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.network.NetworkDashboardFragment"
-            android:icon="@drawable/ic_homepage_network"
-            android:key="top_level_network"
-            android:order="-20"
-            android:title="@string/network_dashboard_title"
-            android:summary="@string/summary_placeholder"
-            settings:highlightableMenuKey="@string/menu_key_network"
-            settings:controller="com.android.settings.network.TopLevelNetworkEntryPreferenceController"/>
+        android:selectable="false"/>
 
+    <!-- Apps & Sound -->
+    <PreferenceCategory
+        android:order="-110"
+        android:key="top_level_personalize_category"
+        android:title="@string/predator_cat_experience"
+        android:layout="@layout/predator_category_header">
         <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment"
-            android:icon="@drawable/ic_homepage_connected_device"
-            android:key="top_level_connected_devices"
-            android:order="-10"
-            android:title="@string/connected_devices_dashboard_title"
-            android:summary="@string/connected_devices_dashboard_default_summary"
-            settings:highlightableMenuKey="@string/menu_key_connected_devices"
-            settings:controller="com.android.settings.connecteddevice.TopLevelConnectedDevicesPreferenceController"/>
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
-
-    <!-- Display, Sound & Personalization -->
-    <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-120"
-        android:key="top_level_personalize_category">
-        <com.android.settings.widget.RestrictedHomepagePreference
-            android:icon="@drawable/ic_homepage_wallpaper"
-            android:key="top_level_wallpaper"
+            android:fragment="com.android.settings.applications.AppDashboardFragment"
+            android:icon="@drawable/ic_homepage_apps"
+            android:key="top_level_apps"
             android:order="-50"
-            android:title="@string/wallpaper_settings_title"
-            android:summary="@string/wallpaper_dashboard_summary"
-            settings:highlightableMenuKey="@string/menu_key_wallpaper"
-            settings:controller="com.android.settings.display.TopLevelWallpaperPreferenceController"/>
+            android:title="@string/apps_dashboard_title"
+            android:summary="@string/app_and_notification_dashboard_summary"
+            settings:highlightableMenuKey="@string/menu_key_apps"/>
 
         <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.DisplaySettings"
-            android:icon="@drawable/ic_homepage_display"
-            android:key="top_level_display"
+            android:fragment="com.android.settings.notification.ConfigureNotificationSettings"
+            android:icon="@drawable/ic_homepage_notification"
+            android:key="top_level_notifications"
             android:order="-40"
-            android:title="@string/display_settings"
-            android:summary="@string/display_dashboard_summary"
-            settings:highlightableMenuKey="@string/menu_key_display"
-            settings:controller="com.android.settings.display.TopLevelDisplayPreferenceController"/>
+            android:title="@string/configure_notification_settings"
+            android:summary="@string/notification_dashboard_summary"
+            settings:highlightableMenuKey="@string/menu_key_notifications"/>
 
         <com.android.settings.widget.HomepagePreference
             android:fragment="com.android.settings.notification.SoundSettings"
@@ -107,60 +90,14 @@
             android:summary="@string/communal_settings_summary"
             settings:highlightableMenuKey="@string/menu_key_communal"
             settings:controller="com.android.settings.communal.CommunalPreferenceController"/>
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
-
-    <!-- Apps & Notifications -->
-    <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-115"
-        android:key="top_level_apps_category">
-        <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.applications.AppDashboardFragment"
-            android:icon="@drawable/ic_homepage_apps"
-            android:key="top_level_apps"
-            android:order="-20"
-            android:title="@string/apps_dashboard_title"
-            android:summary="@string/app_and_notification_dashboard_summary"
-            settings:highlightableMenuKey="@string/menu_key_apps"/>
-
-        <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.notification.ConfigureNotificationSettings"
-            android:icon="@drawable/ic_homepage_notification"
-            android:key="top_level_notifications"
-            android:order="-10"
-            android:title="@string/configure_notification_settings"
-            android:summary="@string/notification_dashboard_summary"
-            settings:highlightableMenuKey="@string/menu_key_notifications"/>
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
-
-    <!-- Battery & Storage -->
-    <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-110"
-        android:key="top_level_system_info_category">
-        <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.fuelgauge.batteryusage.PowerUsageSummary"
-            android:icon="@drawable/ic_homepage_battery"
-            android:key="top_level_battery"
-            android:order="-20"
-            android:title="@string/power_usage_summary_title"
-            android:summary="@string/summary_placeholder"
-            settings:highlightableMenuKey="@string/menu_key_battery"
-            settings:controller="com.android.settings.fuelgauge.TopLevelBatteryPreferenceController"/>
-
-        <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.deviceinfo.StorageDashboardFragment"
-            android:icon="@drawable/ic_homepage_storage"
-            android:key="top_level_storage"
-            android:order="-10"
-            android:title="@string/storage_settings"
-            android:summary="@string/summary_placeholder"
-            settings:highlightableMenuKey="@string/menu_key_storage"
-            settings:controller="com.android.settings.deviceinfo.TopLevelStoragePreferenceController"/>
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
+    </PreferenceCategory>
 
     <!-- Security, Privacy, Wellbeing & Safety -->
-    <com.android.settingslib.widget.UntitledPreferenceCategory
+    <PreferenceCategory
         android:order="-100"
-        android:key="top_level_security_privacy_category">
+        android:key="top_level_security_privacy_category"
+        android:title="@string/predator_cat_privacy"
+        android:layout="@layout/predator_category_header">
         <com.android.settings.widget.HomepagePreference
             android:icon="@drawable/ic_homepage_safety_center"
             android:key="top_level_safety_center"
@@ -218,12 +155,14 @@
             android:fragment="com.android.settings.emergency.EmergencyDashboardFragment"
             settings:isPreferenceVisible="@bool/config_show_emergency_settings"
             settings:highlightableMenuKey="@string/menu_key_emergency"/>
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
+    </PreferenceCategory>
 
-    <!-- Passwords, Accounts & Backup -->
-    <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-95"
-        android:key="top_level_passwords_accounts_category">
+    <!-- Passwords & Accounts -->
+    <PreferenceCategory
+        android:order="-90"
+        android:key="top_level_passwords_accounts_category"
+        android:title="@string/predator_cat_accounts"
+        android:layout="@layout/predator_category_header">
         <com.android.settings.widget.HomepagePreference
             android:fragment="com.android.settings.accounts.AccountDashboardFragment"
             android:icon="@drawable/ic_homepage_accounts"
@@ -245,48 +184,31 @@
             android:summary="@string/accounts_and_backup_summary"
             settings:highlightableMenuKey="@string/menu_key_accounts_and_backup"
             settings:controller="com.android.settings.backup.TopLevelAccountsAndBackupEntryPreferenceController"/>
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
+    </PreferenceCategory>
 
-    <!-- Accessibility, System, About & Support -->
-    <com.android.settingslib.widget.UntitledPreferenceCategory
+    <!-- Accessibility & Support -->
+    <PreferenceCategory
         android:order="100"
-        android:key="top_level_support_category">
+        android:key="top_level_support_category"
+        android:title="@string/predator_cat_more"
+        android:layout="@layout/predator_category_header">
         <com.android.settings.widget.HomepagePreference
             android:fragment="com.android.settings.accessibility.AccessibilitySettings"
             android:icon="@drawable/ic_homepage_accessibility"
             android:key="top_level_accessibility"
-            android:order="-30"
+            android:order="-20"
             android:title="@string/accessibility_settings"
             android:summary="@string/accessibility_settings_summary"
             settings:highlightableMenuKey="@string/menu_key_accessibility"
             settings:controller="com.android.settings.accessibility.TopLevelAccessibilityPreferenceController"/>
 
         <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.system.SystemDashboardFragment"
-            android:icon="@drawable/ic_homepage_system_dashboard"
-            android:key="top_level_system"
-            android:order="-20"
-            android:title="@string/header_category_system"
-            android:summary="@string/system_dashboard_summary"
-            settings:highlightableMenuKey="@string/menu_key_system"/>
-
-        <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment"
-            android:icon="@drawable/ic_homepage_about"
-            android:key="top_level_about_device"
-            android:order="-10"
-            android:title="@string/about_settings"
-            android:summary="@string/summary_placeholder"
-            settings:highlightableMenuKey="@string/menu_key_about_device"
-            settings:controller="com.android.settings.deviceinfo.aboutphone.TopLevelAboutDevicePreferenceController"/>
-
-        <com.android.settings.widget.HomepagePreference
             android:icon="@drawable/ic_homepage_support"
             android:key="top_level_support"
-            android:order="0"
+            android:order="-10"
             android:title="@string/page_tab_title_support"
             android:summary="@string/support_summary"
             settings:highlightableMenuKey="@string/menu_key_support"
             settings:controller="com.android.settings.support.SupportPreferenceController"/>
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
+    </PreferenceCategory>
 </PreferenceScreen>

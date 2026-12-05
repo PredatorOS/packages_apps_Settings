@@ -6,11 +6,37 @@
 <resources>
     <string name="predator_os_brand" translatable="false">PredatorOS</string>
     <string name="predator_wings_title">PredatorWings</string>
-    <string name="predator_wings_summary">Status bar, Quick Settings, lock screen, and system tweaks</string>
+    <string name="predator_wings_summary">Status bar, Quick Settings, lock screen &amp; tweaks</string>
     <string name="predator_version_title">PredatorOS version</string>
     <string name="predator_android_tag_format">Android %1$s</string>
     <string name="predator_spec_version_label">Version</string>
     <string name="predator_spec_maintainer_label">Maintainer</string>
     <string name="predator_spec_chipset_label">Chipset</string>
     <string name="predator_spec_memory_label">RAM · Storage</string>
+
+    <!-- Settings Homepage Bento & Section Headers -->
+    <string name="predator_cat_quick_controls">Quick controls</string>
+    <string name="predator_cat_experience">Apps &amp; sound</string>
+    <string name="predator_cat_privacy">Security &amp; privacy</string>
+    <string name="predator_cat_accounts">Passwords &amp; accounts</string>
+    <string name="predator_cat_more">Accessibility &amp; support</string>
+
+    <string name="predator_bento_network">Network</string>
+    <string name="predator_bento_devices">Devices</string>
+    <string name="predator_bento_wallpaper">Wallpaper</string>
+    <string name="predator_bento_wallpaper_sub">Colors &amp; style</string>
+    <string name="predator_bento_display">Display</string>
+    <string name="predator_bento_wifi">Wi‑Fi</string>
+    <string name="predator_bento_mobile">Mobile</string>
+    <string name="predator_bento_airplane">Airplane</string>
+    <string name="predator_bento_on">On</string>
+    <string name="predator_bento_off">Off</string>
+    <string name="predator_bento_bt_on">Bluetooth on</string>
+    <string name="predator_bento_bt_off">Bluetooth off</string>
+    <string name="predator_bento_charging">Charging</string>
+    <string name="predator_bento_full">Full</string>
+    <string name="predator_bento_battery_ok">Active</string>
+    <string name="predator_bento_storage_free">%1$s free</string>
+    <string name="predator_bento_dark">Dark</string>
+    <string name="predator_bento_light">Light</string>
 </resources>

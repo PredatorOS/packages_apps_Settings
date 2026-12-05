@@ -44,6 +44,7 @@ import android.content.IContentProvider;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
@@ -56,6 +57,7 @@ import android.text.TextUtils;
 import android.util.ArrayMap;
 import android.util.Log;
 import android.util.Pair;
+import android.util.TypedValue;
 import android.widget.Toast;
 
 import androidx.annotation.ColorRes;
@@ -531,7 +533,8 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
             // Handle homepage icons
             if (TextUtils.equals(tile.getCategory(), CategoryKey.CATEGORY_HOMEPAGE)) {
                 if (SettingsThemeHelper.isExpressiveTheme(mContext)) {
-                    preference.setIcon(getExpressiveHomepageIcon(tile, iconDrawable, iconPackage));
+                    preference.setIcon(getExpressiveHomepageIcon(
+                            preference.getContext(), tile, iconDrawable, iconPackage));
                     return;
                 }
                 // Skip tinting and Adaptive Icon transformation for homepage account type raw icons
@@ -563,28 +566,51 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
         }, new Handler(Looper.getMainLooper()));
     }
 
-    private Drawable getExpressiveHomepageIcon(Tile tile, Drawable iconDrawable,
+    private Drawable getExpressiveHomepageIcon(Context context, Tile tile, Drawable iconDrawable,
             @Nullable String iconPackage) {
-        // Normalize icon size
-        LayerDrawable drawable = new LayerDrawable(new Drawable[] {iconDrawable});
-        int size = mContext.getResources().getDimensionPixelSize(R.dimen.dashboard_tile_image_size);
-        drawable.setLayerSize(0, size, size);
+        final int size = context.getResources().getDimensionPixelSize(
+                R.dimen.dashboard_tile_image_size);
 
-        // Account-type raw image
+        // Account-type raw avatar image (e.g. Google profile photo)
         if (TextUtils.equals(tile.getGroupKey(), TOP_LEVEL_ACCOUNT_CATEGORY)
                 && iconPackage == null) {
-            return drawable;
+            final LayerDrawable avatar = new LayerDrawable(new Drawable[] {iconDrawable});
+            avatar.setLayerSize(0, size, size);
+            return avatar;
         }
 
-        ColorScheme scheme = getColorScheme(tile);
-        return getRoundedIcon(drawable, scheme.foregroundColor, scheme.backgroundColor);
+        if (WELLBEING_PACKAGE.equals(iconPackage) && iconDrawable instanceof LayerDrawable
+                && ((LayerDrawable) iconDrawable).getNumberOfLayers() > 1
+                && ((LayerDrawable) iconDrawable).getDrawable(1) != null) {
+            iconDrawable = ((LayerDrawable) iconDrawable).getDrawable(1);
+        }
+
+        return getSquircleIcon(context, iconDrawable, size);
     }
 
-    private Drawable getRoundedIcon(Drawable iconDrawable, int fgColorId, int bgColorId) {
-        iconDrawable.setTint(mContext.getColor(fgColorId));
-        AdaptiveIcon roundedIcon = new AdaptiveIcon(mContext, iconDrawable);
-        roundedIcon.setBackgroundColor(mContext.getColor(bgColorId));
-        return roundedIcon;
+    private Drawable getSquircleIcon(Context context, Drawable iconDrawable, int size) {
+        final float radius = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 14f,
+                context.getResources().getDisplayMetrics());
+        final int inset = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 9f,
+                context.getResources().getDisplayMetrics()));
+
+        final GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(radius);
+        bg.setSize(size, size);
+        bg.setColor(context.getColor(
+                com.android.settingslib.widget.theme.R.color
+                        .settingslib_materialColorSecondaryContainer));
+
+        final Drawable fg = iconDrawable.mutate();
+        fg.setTint(context.getColor(
+                com.android.settingslib.widget.theme.R.color
+                        .settingslib_materialColorOnSecondaryContainer));
+
+        final LayerDrawable badge = new LayerDrawable(new Drawable[] {bg, fg});
+        badge.setLayerSize(0, size, size);
+        badge.setLayerInset(1, inset, inset, inset, inset);
+        return badge;
     }
 
     @VisibleForTesting
