@@ -212,6 +212,12 @@
             settings:controller="com.android.settings.display.refreshrate.ScreenRefreshRateController"/>
 
         <SwitchPreferenceCompat
+            android:key="touch_polling"
+            android:title="@string/touch_polling_title"
+            android:summary="@string/touch_polling_summary"
+            settings:controller="com.android.settings.display.TouchPollingPreferenceController" />
+
+        <SwitchPreferenceCompat
             android:key="display_white_balance"
             android:title="@string/display_white_balance_title"
             android:summary="@string/display_white_balance_summary"
