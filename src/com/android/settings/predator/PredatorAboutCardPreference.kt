@@ -117,8 +117,13 @@ class PredatorAboutCardPreference @JvmOverloads constructor(
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
             val memInfo = ActivityManager.MemoryInfo()
             am?.getMemoryInfo(memInfo)
-            val gb = ceil(memInfo.totalMem.toDouble() / (1024.0 * 1024.0 * 1024.0)).toInt()
-            if (gb > 0) "${gb} GB" else context.getString(R.string.unknown)
+            val totalBytes = memInfo.totalMem
+            if (totalBytes <= 0L) {
+                return context.getString(R.string.unknown)
+            }
+            val gib = totalBytes.toDouble() / (1024.0 * 1024.0 * 1024.0)
+            val gb = RAM_SIZES_GB.firstOrNull { it >= gib } ?: ceil(gib).toInt()
+            "$gb GB"
         } catch (e: Exception) {
             context.getString(R.string.unknown)
         }
@@ -143,5 +148,10 @@ class PredatorAboutCardPreference @JvmOverloads constructor(
         } catch (e: Exception) {
             "-"
         }
+    }
+
+    companion object {
+        private val RAM_SIZES_GB =
+            intArrayOf(1, 2, 3, 4, 6, 8, 10, 12, 16, 18, 20, 24, 32, 48, 64)
     }
 }
