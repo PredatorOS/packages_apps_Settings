@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pif_fetch_auto">Fetch fingerprint automatically</string>
-    <string name="pif_fetch_auto_summary">Choose and apply a Pixel profile from the source used by JerryManager. Integrity results may vary.</string>
+    <string name="pif_fetch_auto">Fetch latest Pixel automatically</string>
+    <string name="pif_fetch_auto_summary">Auto-detect and apply the newest available Pixel Beta/Canary profile (including future Pixel releases). Manual fetch and import remain available below.</string>
     <string name="pif_auto_applied">%1$s profile applied. Run an integrity check to verify.</string>
+    <string name="pif_auto_update_schedule">Auto-update fingerprint in background</string>
+    <string name="pif_auto_update_schedule_summary">Periodically check for newer Pixel Beta/Canary fingerprints every 3 days and apply automatically</string>
 </resources>

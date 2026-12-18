@@ -43,4 +43,11 @@
     <!-- High touch polling rate -->
     <string name="touch_polling_title">Polling rate sentuhan tinggi</string>
     <string name="touch_polling_summary">Tingkatkan polling rate layar sentuh untuk mengurangi latensi sentuhan</string>
+
+    <!-- Play Integrity auto-fetch -->
+    <string name="pif_fetch_auto">Ambil Pixel terbaru otomatis</string>
+    <string name="pif_fetch_auto_summary">Deteksi dan terapkan profil Pixel Beta/Canary terbaru secara otomatis (termasuk seri Pixel baru). Fetch manual dan impor file tetap tersedia di bawah.</string>
+    <string name="pif_auto_applied">Profil %1$s diterapkan. Jalankan cek integritas untuk verifikasi.</string>
+    <string name="pif_auto_update_schedule">Perbarui fingerprint otomatis di latar belakang</string>
+    <string name="pif_auto_update_schedule_summary">Cek berkala setiap 3 hari untuk fingerprint Pixel Beta/Canary terbaru dan terapkan otomatis</string>
 </resources>

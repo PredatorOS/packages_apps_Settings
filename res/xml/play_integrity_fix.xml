@@ -52,6 +52,12 @@
         android:key="pif_settings_category"
         android:title="@string/pif_settings">
 
+        <SwitchPreferenceCompat
+            android:key="pif_auto_update_schedule"
+            android:title="@string/pif_auto_update_schedule"
+            android:summary="@string/pif_auto_update_schedule_summary"
+            android:defaultValue="false" />
+
         <com.android.settings.custom.preference.SecureSettingSwitchPreference
             android:key="spoof_pif_photos"
             android:title="@string/pif_spoof_photos"

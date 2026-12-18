@@ -1,5 +1,6 @@
 /*
  * SPDX-FileCopyrightText: crDroid Android Project
+ * SPDX-FileCopyrightText: 2026 The PredatorOS Project
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -10,7 +11,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.os.UserHandle;
+import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
@@ -31,6 +32,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 
 class PlayIntegrityFix : SettingsPreferenceFragment() {
@@ -56,7 +58,7 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
                         PIF_CONFIG_KEY,
                         normalized
                     )
-                    killPackage(VENDING_PACKAGE)
+                    killPackage(requireContext(), VENDING_PACKAGE)
                     toast(getString(R.string.pif_imported_as, PIF_CONFIG_NAME))
                     refreshStatus()
                 } catch (e: Exception) {
@@ -73,6 +75,30 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
         findPreference<Preference>("pif_fetch_auto")?.setOnPreferenceClickListener {
             fetchAutomaticProfile()
             true
+        }
+
+        findPreference<SwitchPreferenceCompat>("pif_auto_update_schedule")?.apply {
+            val enabled = Settings.Secure.getIntForUser(
+                requireContext().contentResolver,
+                PIF_AUTO_UPDATE_KEY,
+                0,
+                UserHandle.USER_CURRENT
+            ) == 1
+            isChecked = enabled
+            setOnPreferenceChangeListener { _, newValue ->
+                val enable = newValue as Boolean
+                Settings.Secure.putInt(
+                    requireContext().contentResolver,
+                    PIF_AUTO_UPDATE_KEY,
+                    if (enable) 1 else 0
+                )
+                if (enable) {
+                    PifAutoUpdateJobService.schedule(requireContext())
+                } else {
+                    PifAutoUpdateJobService.cancel(requireContext())
+                }
+                true
+            }
         }
 
         findPreference<Preference>("pif_fetch_beta")?.setOnPreferenceClickListener {
@@ -94,9 +120,9 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             true
         }
 
-        findPreference<SwitchPreferenceCompat>("spoof_pif_photos")?.setOnPreferenceChangeListener { _, newValue ->
-            killPackage(PHOTOS_PACKAGE)
-            killPackage(VENDING_PACKAGE)
+        findPreference<SwitchPreferenceCompat>("spoof_pif_photos")?.setOnPreferenceChangeListener { _, _ ->
+            killPackage(requireContext(), PHOTOS_PACKAGE)
+            killPackage(requireContext(), VENDING_PACKAGE)
             true
         }
 
@@ -109,8 +135,11 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
     }
 
     private fun refreshStatus() {
-        val content = Settings.Secure.getStringForUser(requireContext().contentResolver,
-                        PIF_CONFIG_KEY, UserHandle.USER_CURRENT)
+        val content = Settings.Secure.getStringForUser(
+            requireContext().contentResolver,
+            PIF_CONFIG_KEY,
+            UserHandle.USER_CURRENT
+        )
         activeConfigData = if (!content.isNullOrEmpty()) readConfigData(content) else emptyMap()
         val exists = activeConfigData.isNotEmpty()
 
@@ -195,11 +224,16 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
                 val result = withContext(Dispatchers.IO) { fetchAutomaticPif() }
                 when (result) {
                     is PifFetchResult.Success -> {
-                        check(Settings.Secure.putString(requireContext().contentResolver,
-                            PIF_CONFIG_KEY, result.pifData.toString(2))) {
+                        check(
+                            Settings.Secure.putString(
+                                requireContext().contentResolver,
+                                PIF_CONFIG_KEY,
+                                result.pifData.toString(2)
+                            )
+                        ) {
                             "Could not save profile"
                         }
-                        killPackage(VENDING_PACKAGE)
+                        killPackage(requireContext(), VENDING_PACKAGE)
                         toast(getString(R.string.pif_auto_applied, result.model))
                         refreshStatus()
                     }
@@ -259,21 +293,28 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
                     return@launch
                 }
 
-                val modelNames = devices.map { it.model }.toTypedArray()
+                // Display newest Pixel generations first for manual selection
+                val sortedDevices = devices.sortedWith(
+                    compareByDescending<PifDevice> { pixelGeneration(it.model) }
+                        .thenBy { it.model }
+                )
+                val modelNames = sortedDevices.map { it.model }.toTypedArray()
 
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.pif_select_device)
                     .setItems(modelNames) { _, which ->
-                        generateAndSavePif(devices[which], channel, apiKey)
+                        generateAndSavePif(sortedDevices[which], channel, apiKey)
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             } catch (e: Exception) {
                 toast(getString(R.string.pif_failed, e.message ?: ""))
             } finally {
-                fetchPref.summary = getString(R.string.pif_fetch_pixel_beta_summary)
-                fetchPref.isEnabled = true
-                findPreference<Preference>("pif_fetch_auto")?.isEnabled = true
+                if (isAdded) {
+                    fetchPref.summary = getString(R.string.pif_fetch_pixel_beta_summary)
+                    fetchPref.isEnabled = true
+                    findPreference<Preference>("pif_fetch_auto")?.isEnabled = true
+                }
             }
         }
     }
@@ -299,7 +340,7 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
                             PIF_CONFIG_KEY,
                             result.pifData.toString(2)
                         )
-                        killPackage(VENDING_PACKAGE)
+                        killPackage(requireContext(), VENDING_PACKAGE)
                         toast(getString(R.string.pif_fetched_model, result.model))
                         refreshStatus()
                     }
@@ -310,18 +351,13 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             } catch (e: Exception) {
                 toast(getString(R.string.pif_failed, e.message ?: ""))
             } finally {
-                fetchPref?.summary = getString(R.string.pif_fetch_pixel_beta_summary)
-                fetchPref?.isEnabled = true
-                findPreference<Preference>("pif_fetch_auto")?.isEnabled = true
+                if (isAdded) {
+                    fetchPref?.summary = getString(R.string.pif_fetch_pixel_beta_summary)
+                    fetchPref?.isEnabled = true
+                    findPreference<Preference>("pif_fetch_auto")?.isEnabled = true
+                }
             }
         }
-    }
-
-    private fun killPackage(pkg: String) {
-        try {
-            val am = requireContext().getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            am.forceStopPackage(pkg)
-        } catch (_: Exception) {}
     }
 
     private fun toast(msg: String) {
@@ -332,15 +368,20 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
 
     companion object {
         private const val TAG = "PlayIntegrityFix"
-        private const val PIF_CONFIG_KEY = "spoof_pif_config"
+        internal const val PIF_CONFIG_KEY = "spoof_pif_config"
+        internal const val PIF_AUTO_UPDATE_KEY = "spoof_pif_auto_update"
         private const val PIF_CONFIG_NAME = "pif.json"
         private const val GOOGLE_URL = "https://developer.android.com"
         private const val FLASH_URL = "https://flash.android.com"
         private const val FLASH_API = "https://content-flashstation-pa.googleapis.com/v1/builds"
         private const val PIXEL_BULLETIN_URL = "https://source.android.com/docs/security/bulletin/pixel"
-        private const val VENDING_PACKAGE = "com.android.vending"
+        private const val BOT_CONTENTS_API =
+            "https://api.github.com/repos/KOWX712/PlayIntegrityFix/contents/device_prop?ref=bot"
+        internal const val VENDING_PACKAGE = "com.android.vending"
         private const val PHOTOS_PACKAGE = "com.google.android.apps.photos"
 
+        // Fallback model names for older devices; new Pixels (11, 12, ...) are scraped dynamically
+        // directly from developer.android.com HTML tables and remote prop files.
         private val DEVICE_MODEL_MAP = mapOf(
             "oriole" to "Pixel 6",
             "raven" to "Pixel 6 Pro",
@@ -365,11 +406,28 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             "stallion" to "Pixel 10a",
         )
 
+        private val KNOWN_INITIAL_SDK = mapOf(
+            "oriole" to 31, "raven" to 31,
+            "bluejay" to 32,
+            "panther" to 33, "cheetah" to 33, "lynx" to 33, "felix" to 33, "tangorpro" to 33,
+            "shiba" to 34, "husky" to 34, "akita" to 34,
+            "tokay" to 34, "caiman" to 34, "komodo" to 34, "comet" to 34,
+            "tegu" to 35, "stallion" to 35,
+            "frankel" to 36, "blazer" to 36, "mustang" to 36, "rango" to 36,
+        )
+
+        internal fun killPackage(context: Context, pkg: String) {
+            try {
+                val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+                am.forceStopPackage(pkg)
+            } catch (_: Exception) {}
+        }
+
         /**
          * Reads the config from a JSON string (stored in Settings.Secure).
          * Also handles legacy prop-format strings in case an old value is present.
          */
-        private fun readConfigData(content: String): Map<String, String> {
+        internal fun readConfigData(content: String): Map<String, String> {
             return try {
                 val result = mutableMapOf<String, String>()
                 val trimmed = content.trim()
@@ -414,19 +472,79 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             return json.toString(2)
         }
 
+        /**
+         * Extracts the numeric Pixel generation from a marketing model name (e.g. "Pixel 12 Pro" -> 12).
+         * Future Pixels (11, 12, 13, ...) are ranked automatically without hardcoding codenames.
+         */
+        private fun pixelGeneration(model: String): Int {
+            val match = Regex("""\bPixel\s+(\d+)""", RegexOption.IGNORE_CASE).find(model)
+            if (match != null) {
+                return match.groupValues[1].toIntOrNull() ?: 0
+            }
+            return when {
+                model.contains("Tablet", ignoreCase = true) -> 8
+                model.contains("Fold", ignoreCase = true) -> 8
+                else -> 0
+            }
+        }
+
+        /**
+         * Orders candidate devices by newest Pixel generation first, shuffling variants within each
+         * generation so devices spread across the latest lineup instead of hammering one fingerprint.
+         */
+        private fun prioritizeLatestGeneration(devices: List<PifDevice>): List<PifDevice> {
+            return devices
+                .groupBy { pixelGeneration(it.model) }
+                .entries
+                .sortedByDescending { it.key }
+                .flatMap { it.value.shuffled() }
+        }
+
+        private fun initialSdkForDevice(device: String, model: String): Int {
+            KNOWN_INITIAL_SDK[device]?.let { return it }
+            val gen = pixelGeneration(model)
+            return if (gen >= 10) {
+                // Pixel 10 -> 36, Pixel 11 -> 37, Pixel 12 -> 38, ...
+                (gen + 26).coerceIn(31, 99)
+            } else {
+                32
+            }
+        }
+
+        private fun parsePixelTableModels(html: String): Map<String, String> {
+            val map = LinkedHashMap<String, String>()
+            val rowPattern = Regex(
+                """<tr\s+[^>]*id="([^"]+)"[^>]*>\s*<td[^>]*>(.*?)</td>""",
+                setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+            )
+            val htmlTagPattern = Regex("""<[^>]+>""")
+            rowPattern.findAll(html).forEach { match ->
+                val codename = match.groupValues[1].trim().lowercase()
+                val rawModel = htmlTagPattern.replace(match.groupValues[2], "")
+                    .replace("&nbsp;", " ")
+                    .replace(Regex("""\s+"""), " ")
+                    .trim()
+                if (codename.isNotEmpty() && rawModel.isNotEmpty()) {
+                    map[codename] = rawModel
+                }
+            }
+            return map
+        }
+
         private fun parseAutomaticProfile(raw: String, device: String): PifFetchResult.Success {
             val fields = readConfigData(raw)
             val fingerprint = fields["FINGERPRINT"].orEmpty()
             val parts = Regex(
-                """google/(${device}_beta)/($device):(CANARY|[0-9]+)/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+):user/release-keys"""
+                """google/(${Regex.escape(device)}_beta)/(${Regex.escape(device)}):(CANARY|[0-9]+)/([A-Za-z0-9._-]+)/([A-Za-z0-9._-]+):user/release-keys"""
             ).matchEntire(fingerprint) ?: error("Invalid Pixel fingerprint")
-            val model = fields["MODEL"].orEmpty()
-            require(model == DEVICE_MODEL_MAP[device]) { "Unexpected Pixel model" }
+            val model = fields["MODEL"].orEmpty().trim()
+            require(model.startsWith("Pixel", ignoreCase = true)) { "Unexpected Pixel model: $model" }
             require(fields["MANUFACTURER"] == "Google") { "Invalid manufacturer" }
             val patch = fields["SECURITY_PATCH"].orEmpty()
             LocalDate.parse(patch)
             val initialSdk = fields["DEVICE_INITIAL_SDK_INT"]?.toIntOrNull()
-            require(initialSdk != null && initialSdk in 21..100) { "Invalid initial SDK" }
+                ?: initialSdkForDevice(device, model)
+            require(initialSdk in 21..100) { "Invalid initial SDK" }
             val id = parts.groupValues[4]
             val release = parts.groupValues[3]
             val json = JSONObject().apply {
@@ -448,13 +566,97 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             return PifFetchResult.Success(model, json)
         }
 
-        private fun fetchAutomaticPif(): PifFetchResult {
-            // JerryManager uses this feed and retries downloads, not integrity verdicts.
+        private fun fetchDynamicBotDeviceOrder(): List<String> {
+            val discovered = try {
+                val conn = URL(BOT_CONTENTS_API).openConnection().apply {
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "PredatorOS-PIF/1.0")
+                }
+                val body = conn.getInputStream().use {
+                    it.readBytes().toString(StandardCharsets.UTF_8)
+                }
+                val arr = JSONArray(body)
+                val found = ArrayList<String>()
+                for (i in 0 until arr.length()) {
+                    val name = arr.optJSONObject(i)?.optString("name", "").orEmpty()
+                    if (name.endsWith("_beta.prop")) {
+                        val codename = name.removeSuffix("_beta.prop")
+                        if (codename.isNotBlank()) found.add(codename)
+                    }
+                }
+                found
+            } catch (_: Exception) {
+                emptyList()
+            }
+
+            if (discovered.isEmpty()) {
+                return DEVICE_MODEL_MAP.entries
+                    .groupBy { pixelGeneration(it.value) }
+                    .entries
+                    .sortedByDescending { it.key }
+                    .flatMap { it.value.map { e -> e.key }.shuffled() }
+            }
+
+            // Unknown codenames in the feed are usually brand-new Pixel releases (e.g. Pixel 11/12).
+            val unknownNew = discovered.filter { it !in DEVICE_MODEL_MAP }.shuffled()
+            val knownSorted = discovered
+                .filter { it in DEVICE_MODEL_MAP }
+                .groupBy { pixelGeneration(DEVICE_MODEL_MAP[it].orEmpty()) }
+                .entries
+                .sortedByDescending { it.key }
+                .flatMap { it.value.shuffled() }
+            return unknownNew + knownSorted
+        }
+
+        /**
+         * Auto-detects and fetches a fingerprint from the newest available Pixel generation
+         * (e.g. Pixel 12 once Google publishes its Beta/Canary, falling back cleanly to the
+         * newest available Pixel lineup):
+         *   1. Official Google Beta / QPR OTA (scraped directly from developer.android.com)
+         *   2. Official Google Canary via Flash Tool API (auto-discovers new codenames & models)
+         *   3. Dynamic KOWX712 community bot feed (discovers new *_beta.prop files automatically)
+         */
+        internal fun fetchAutomaticPif(): PifFetchResult {
+            // 1. Official Google Beta / QPR OTA — directly picks up new Pixels as soon as Google posts them
+            try {
+                val betaDevices = prioritizeLatestGeneration(fetchAvailableDevices())
+                for (device in betaDevices.take(4)) {
+                    val result = buildPifFromDevice(device)
+                    if (result is PifFetchResult.Success) {
+                        val initialSdk = initialSdkForDevice(device.device, device.model)
+                        result.pifData.put("DEVICE_INITIAL_SDK_INT", initialSdk.toString())
+                        return result
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Auto Beta fetch failed, trying Canary: ${e.message}")
+            }
+
+            // 2. Official Google Canary — dynamic table scrape + Flash Tool API
+            try {
+                val (canaryDevices, apiKey) = fetchAvailableCanaryDevices()
+                if (!apiKey.isNullOrEmpty()) {
+                    for (device in prioritizeLatestGeneration(canaryDevices).take(4)) {
+                        val result = buildCanaryPifFromDevice(device, apiKey)
+                        if (result is PifFetchResult.Success) {
+                            val initialSdk = initialSdkForDevice(device.device, device.model)
+                            result.pifData.put("DEVICE_INITIAL_SDK_INT", initialSdk.toString())
+                            return result
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Auto Canary fetch failed, trying bot feed: ${e.message}")
+            }
+
+            // 3. Fallback: KOWX712 community feed (dynamically discovers newest codenames)
             val sources = listOf(
                 "https://raw.githubusercontent.com/KOWX712/PlayIntegrityFix/bot/device_prop",
                 "https://fastly.jsdelivr.net/gh/KOWX712/PlayIntegrityFix@bot/device_prop"
             )
-            for (device in DEVICE_MODEL_MAP.keys.shuffled().take(4)) {
+            for (device in fetchDynamicBotDeviceOrder().take(6)) {
                 for (source in sources) {
                     try {
                         val connection = URL("$source/${device}_beta.prop").openConnection().apply {
@@ -472,25 +674,7 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
                     }
                 }
             }
-            val (devices, apiKey) = fetchAvailableCanaryDevices()
-            if (!apiKey.isNullOrEmpty()) {
-                for (device in devices.shuffled().take(4)) {
-                    val result = buildCanaryPifFromDevice(device, apiKey)
-                    if (result is PifFetchResult.Success) {
-                        val initialSdk = when (device.device) {
-                            "oriole", "raven" -> 31
-                            "bluejay" -> 32
-                            "panther", "cheetah", "lynx", "felix", "tangorpro" -> 33
-                            "shiba", "husky", "akita", "tokay", "caiman", "komodo", "comet" -> 34
-                            "tegu", "stallion" -> 35
-                            "frankel", "blazer", "mustang", "rango" -> 36
-                            else -> continue
-                        }
-                        result.pifData.put("DEVICE_INITIAL_SDK_INT", initialSdk.toString())
-                        return result
-                    }
-                }
-            }
+
             return PifFetchResult.Error("Could not fetch a profile. Current configuration kept.")
         }
 
@@ -519,13 +703,14 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             val otaUrl: String,
         )
 
-        private sealed class PifFetchResult {
+        internal sealed class PifFetchResult {
             data class Success(val model: String, val pifData: JSONObject) : PifFetchResult()
             data class Error(val message: String) : PifFetchResult()
         }
 
         /**
-         * Phase 1: Scrape Google developer site to find all available beta devices.
+         * Scrapes Google's developer site (both main beta and newest QPR download-ota pages) to
+         * discover all available beta Pixel devices and their official marketing model names.
          */
         private fun fetchAvailableDevices(): List<PifDevice> {
             val versionsHtml = URL("$GOOGLE_URL/about/versions").readText(StandardCharsets.UTF_8)
@@ -536,40 +721,71 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             val versions = listOf(maxVersion + 1) + knownVersions
 
             for (version in versions) {
+                val candidateUrls = mutableListOf<String>()
                 try {
-                    val downloadUrl = "$GOOGLE_URL/about/versions/$version/download-ota"
-                    val otaHtml = URL(downloadUrl).readText(StandardCharsets.UTF_8)
-                    val otaList = Regex("""href="(https://dl\.google\.com/[^"]*ota/([^/"]+_beta)[^"]*?)"""")
-                        .findAll(otaHtml).map { it.groupValues[1] to it.groupValues[2] }.toList()
-                    if (otaList.isEmpty()) continue
+                    val versionHtml = URL("$GOOGLE_URL/about/versions/$version")
+                        .readText(StandardCharsets.UTF_8)
+                    val qprPaths = Regex("""href="(/about/versions/$version/qpr(\d+)/download-ota)"""")
+                        .findAll(versionHtml)
+                        .map { it.groupValues[2].toInt() to it.groupValues[1] }
+                        .sortedByDescending { it.first }
+                        .map { "$GOOGLE_URL${it.second}" }
+                        .distinct()
+                        .toList()
+                    candidateUrls.addAll(qprPaths)
+                } catch (_: Exception) {
+                }
+                candidateUrls.add("$GOOGLE_URL/about/versions/$version/download-ota")
 
-                    val devices = mutableListOf<PifDevice>()
-                    val seen = mutableSetOf<String>()
-                    for ((otaUrl, product) in otaList) {
-                        val device = product.replace("_beta", "")
-                        if (device in seen) continue
-                        seen.add(device)
-                        val model = DEVICE_MODEL_MAP[device] ?: device
-                        devices.add(PifDevice(product, device, model, otaUrl))
+                for (downloadUrl in candidateUrls) {
+                    try {
+                        val otaHtml = URL(downloadUrl).readText(StandardCharsets.UTF_8)
+                        val otaList = Regex("""href="(https://dl\.google\.com/[^"]*ota/([^/"]+_beta)[^"]*?)"""")
+                            .findAll(otaHtml).map { it.groupValues[1] to it.groupValues[2] }.toList()
+                        if (otaList.isEmpty()) continue
+
+                        val tableModels = parsePixelTableModels(otaHtml)
+                        val devices = mutableListOf<PifDevice>()
+                        val seen = mutableSetOf<String>()
+                        for ((otaUrl, product) in otaList) {
+                            val device = product.replace("_beta", "")
+                            if (device in seen) continue
+                            seen.add(device)
+                            val model = tableModels[device.lowercase()]
+                                ?: DEVICE_MODEL_MAP[device]
+                                ?: device
+                            devices.add(PifDevice(product, device, model, otaUrl))
+                        }
+                        if (devices.isNotEmpty()) return devices
+                    } catch (_: Exception) {
+                        continue
                     }
-                    if (devices.isNotEmpty()) return devices
-                } catch (_: Exception) { continue }
+                }
             }
             return emptyList()
         }
 
         private fun releaseForBuildId(buildId: String?): String {
-            val id = buildId.orEmpty()
+            val id = buildId.orEmpty().uppercase()
+            if (id.isEmpty()) return "17"
             return when {
                 listOf("AP2", "AP1", "UP1", "UD1", "UQ1").any { id.startsWith(it) } -> "14"
                 listOf("AP3", "AP4", "BP1", "BP2", "VP1").any { id.startsWith(it) } -> "15"
-                listOf("CP1", "CP2", "CP3", "WP1", "WP2").any { id.startsWith(it) } -> "16"
-                else -> "17"
+                listOf("CP1", "CP2", "CP3", "WP1", "WP2", "BP3", "BP4").any { id.startsWith(it) } -> "16"
+                else -> {
+                    // Android 17+ canary/trunk IDs advance alphabetically (CP/ZP/DP/EP/...)
+                    val first = id[0]
+                    if (first in 'D'..'K' && id.length >= 2 && id[1] in listOf('P', 'Q', 'R', 'S', 'D', 'A')) {
+                        (18 + (first - 'D')).toString()
+                    } else {
+                        "17"
+                    }
+                }
             }
         }
 
         /**
-         * Phase 2: Fetch OTA metadata for a specific device and build pif JSON.
+         * Fetches OTA metadata header for a specific device and builds pif JSON.
          */
         private fun buildPifFromDevice(pifDevice: PifDevice): PifFetchResult {
             try {
@@ -616,11 +832,6 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
                 val maxVersion = knownVersions.firstOrNull() ?: return emptyList<PifDevice>() to null
                 val versions = listOf(maxVersion + 1) + knownVersions
 
-                val rowPattern = Regex(
-                    """<tr id="([^"]+)">\s*<td[^>]*>([^<]+)</td>""",
-                    RegexOption.DOT_MATCHES_ALL
-                )
-
                 for (version in versions) {
                     try {
                         val latestHtml = URL("$GOOGLE_URL/about/versions/$version")
@@ -629,18 +840,14 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
                             .findAll(latestHtml)
                             .map { it.groupValues[2].toInt() to it.groupValues[1] }
                             .maxByOrNull { it.first }
-                            ?.second ?: continue
+                            ?.second ?: "/about/versions/$version/download-ota"
 
                         val fiHtml = URL("$GOOGLE_URL$qprPath").readText(StandardCharsets.UTF_8)
+                        val tableModels = parsePixelTableModels(fiHtml)
 
                         val devices = mutableListOf<PifDevice>()
-                        val seen = mutableSetOf<String>()
-                        rowPattern.findAll(fiHtml).forEach { match ->
-                            val device = match.groupValues[1]
-                            if (device in seen) return@forEach
-                            seen.add(device)
-                            val model = match.groupValues[2].trim()
-                                .ifEmpty { DEVICE_MODEL_MAP[device] ?: device }
+                        for ((device, rawModel) in tableModels) {
+                            val model = rawModel.ifEmpty { DEVICE_MODEL_MAP[device] ?: device }
                             devices.add(
                                 PifDevice(
                                     product = "${device}_beta",
@@ -657,7 +864,9 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
                         val apiKey = Regex("""AIza[0-9A-Za-z_-]{35}""").find(flashHtml)?.value
 
                         return devices to apiKey
-                    } catch (_: Exception) { continue }
+                    } catch (_: Exception) {
+                        continue
+                    }
                 }
 
                 return emptyList<PifDevice>() to null

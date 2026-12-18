@@ -6665,6 +6665,11 @@ SPDX-License-Identifier: BSD-3-Clause-Clear -->
                        android:value="com.android.settings.display.refreshrate.ScreenRefreshRateFragment"/>
         </activity>
 
+        <service
+            android:name="com.android.settings.custom.spoofing.PifAutoUpdateJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+
         <!-- This is the longest AndroidManifest.xml ever. -->
     </application>
 </manifest>
