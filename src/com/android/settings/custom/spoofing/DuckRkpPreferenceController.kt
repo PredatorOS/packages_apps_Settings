@@ -2,6 +2,7 @@
 package com.android.settings.custom.spoofing
 
 import android.app.ActivityManager
+import android.content.Intent
 import android.os.Bundle
 import android.os.UserHandle
 import android.util.Log
@@ -33,6 +34,9 @@ internal class DuckRkpPreferenceController(
     private val toggle = fragment.findPreference<SwitchPreferenceCompat>("ts_rkp_enabled")
     private val provision = fragment.findPreference<Preference>("ts_rkp_provision")
     private val status = fragment.findPreference<Preference>("ts_rkp_status")
+    private val certificates = fragment.findPreference<Preference>("ts_rkp_certificates")
+    private val conflicts = fragment.findPreference<Preference>("ts_rkp_conflicts")
+    private val diagnostics = fragment.findPreference<Preference>("ts_rkp_diagnostics")
 
     val isSupported: Boolean
         get() = state?.getBoolean("available") == true
@@ -53,6 +57,22 @@ internal class DuckRkpPreferenceController(
         category?.isVisible = false
         toggle?.isEnabled = false
         provision?.isEnabled = false
+        diagnostics?.setOnPreferenceClickListener {
+            state?.getString("diagnostics")?.let { report ->
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_TEXT, report)
+                }
+                runCatching {
+                    fragment.startActivity(Intent.createChooser(intent,
+                        fragment.getString(R.string.ts_rkp_diagnostics)))
+                }.onFailure {
+                    Toast.makeText(fragment.requireContext(), R.string.ts_rkp_action_failed,
+                        Toast.LENGTH_LONG).show()
+                }
+            }
+            true
+        }
         toggle?.setOnPreferenceChangeListener { _, value ->
             change { ActivityManager.getService().setDuckRkpEnabled(value as Boolean) }
             false
@@ -136,15 +156,35 @@ internal class DuckRkpPreferenceController(
         val busy = current?.getBoolean("busy") == true
         category?.isVisible = owner && available
         toggle?.isChecked = enabled
-        toggle?.isEnabled = owner && available && !imported && !busy && !changing
+        toggle?.isEnabled = owner && (available || enabled) && !imported && !changing
         provision?.isEnabled = owner && available && enabled && !imported && !busy && !changing
+                && current?.getBoolean("provisioning_blocked") != true
                 && (current?.getLong("retry_after_ms") ?: 0L) == 0L
+        diagnostics?.isEnabled = owner && current?.getString("diagnostics") != null
+        certificates?.summary = certificateSummary(current)
+        conflicts?.summary = when {
+            !owner -> fragment.getString(R.string.ts_rkp_owner_only)
+            current == null -> fragment.getString(R.string.ts_rkp_conflict_unavailable)
+            else -> when (current.getString("conflict_scan")) {
+                "detected" -> fragment.getString(R.string.ts_rkp_conflict_detected,
+                    current.getStringArray("conflicting_modules")?.joinToString(", ") ?: "")
+                "none_detected" -> fragment.getString(R.string.ts_rkp_conflict_none)
+                else -> fragment.getString(R.string.ts_rkp_conflict_unavailable)
+            }
+        }
         status?.summary = when {
             !owner -> fragment.getString(R.string.ts_rkp_owner_only)
             current == null -> fragment.getString(R.string.ts_rkp_unavailable)
             imported -> fragment.getString(R.string.ts_rkp_imported)
             !available -> fragment.getString(R.string.ts_rkp_unavailable)
             !enabled -> fragment.getString(R.string.ts_rkp_disabled)
+            current.getString("request_state") == "timed_out_worker_running" ->
+                fragment.getString(R.string.ts_rkp_worker_timed_out)
+            current.getString("request_state") == "canceling_worker_running" ->
+                fragment.getString(R.string.ts_rkp_worker_canceling)
+            current.getBoolean("provisioning_blocked") -> fragment.getString(
+                if (current.getInt("rejection_status") == 444) R.string.ts_rkp_not_registered
+                else R.string.ts_rkp_request_refused, current.getInt("rejection_status"))
             !current.getString("error").isNullOrEmpty() -> when {
                 current.getBoolean("automatic_paused") -> fragment.getString(
                     R.string.ts_rkp_auto_paused, error(current))
@@ -160,15 +200,58 @@ internal class DuckRkpPreferenceController(
                 "validating", "saving" -> R.string.ts_rkp_validating
                 else -> R.string.ts_rkp_hardware
             })
-            current.getBoolean("active") -> fragment.getString(R.string.ts_rkp_ready,
-                DateFormat.getDateTimeInstance().format(Date(current.getLong("expires_at"))),
-                DateFormat.getDateTimeInstance().format(Date(current.getLong("renew_at"))))
+            current.getString("request_state") == "complete" ->
+                fragment.getString(R.string.ts_rkp_provision_complete)
+            current.getBoolean("active") -> fragment.getString(R.string.ts_rkp_stored)
             current.getBoolean("waiting_for_network") ->
                 fragment.getString(R.string.ts_rkp_waiting_network)
             current.getLong("expires_at") in 1..System.currentTimeMillis() ->
                 fragment.getString(R.string.ts_rkp_expired)
             else -> fragment.getString(R.string.ts_rkp_idle)
         }
+    }
+
+    private fun certificateSummary(current: Bundle?): String {
+        if (!owner) return fragment.getString(R.string.ts_rkp_owner_only)
+        if (current == null) return fragment.getString(R.string.ts_rkp_unavailable)
+        val source = fragment.getString(when (current.getString("key_source")) {
+            "generated" -> R.string.ts_rkp_source_generated
+            "imported" -> R.string.ts_rkp_source_imported
+            else -> R.string.ts_rkp_source_none
+        })
+        val validation = fragment.getString(when (current.getString("certificate_state")) {
+            "valid" -> R.string.ts_rkp_chain_valid
+            "expired" -> R.string.ts_rkp_chain_expired
+            "not_yet_valid" -> R.string.ts_rkp_chain_not_yet_valid
+            "invalid" -> R.string.ts_rkp_chain_invalid
+            "checking" -> R.string.ts_rkp_chain_checking
+            "imported_unverified" -> R.string.ts_rkp_chain_imported
+            else -> R.string.ts_rkp_source_none
+        })
+        val revocation = fragment.getString(when (current.getString("revocation_status")) {
+            "good" -> R.string.ts_rkp_revocation_good
+            "revoked" -> R.string.ts_rkp_revocation_revoked
+            "suspended" -> R.string.ts_rkp_revocation_suspended
+            "stale" -> R.string.ts_rkp_revocation_stale
+            else -> R.string.ts_rkp_revocation_unknown
+        })
+        return buildList {
+            add(source)
+            if (current.getBoolean("has_keybox")) {
+                add(validation)
+                add(revocation)
+                val checkedAt = current.getLong("revocation_checked_at")
+                if (checkedAt > 0) add(fragment.getString(
+                    if (current.getBoolean("revocation_stale")) R.string.ts_rkp_revocation_old
+                    else R.string.ts_rkp_revocation_checked,
+                    DateFormat.getDateTimeInstance().format(Date(checkedAt))))
+                val expiresAt = current.getLong("expires_at")
+                if (current.getString("key_source") == "generated" && expiresAt > 0) {
+                    add(fragment.getString(R.string.ts_rkp_chain_expiry,
+                        DateFormat.getDateTimeInstance().format(Date(expiresAt))))
+                }
+            }
+        }.joinToString("\n")
     }
 
     private fun error(current: Bundle): String = when (current.getString("error")) {
@@ -182,7 +265,9 @@ internal class DuckRkpPreferenceController(
         "network_error" -> fragment.getString(R.string.ts_rkp_network_error)
         "submission_unknown" -> fragment.getString(R.string.ts_rkp_submission_unknown)
         "certificate_invalid", "stored_key_invalid" -> fragment.getString(R.string.ts_rkp_invalid_chain)
-        "timeout", "native_timeout" -> fragment.getString(R.string.ts_rkp_timeout)
+        "certificate_expired" -> fragment.getString(R.string.ts_rkp_certificate_expired)
+        "certificate_not_yet_valid" -> fragment.getString(R.string.ts_rkp_certificate_not_yet_valid)
+        "timeout", "native_timeout" -> fragment.getString(R.string.ts_rkp_timeout_finished)
         "canceled" -> fragment.getString(R.string.ts_rkp_canceled)
         "save_failed" -> fragment.getString(R.string.ts_rkp_save_failed)
         else -> fragment.getString(R.string.ts_rkp_action_failed)

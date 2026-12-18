@@ -57,6 +57,29 @@
             android:title="@string/ts_rkp_status"
             android:summary="@string/ts_rkp_unavailable"
             android:selectable="false" />
+
+        <Preference
+            android:key="ts_rkp_certificates"
+            android:title="@string/ts_rkp_certificates"
+            android:summary="@string/ts_rkp_unavailable"
+            android:selectable="false" />
+
+        <Preference
+            android:key="ts_rkp_integrity"
+            android:title="@string/ts_rkp_integrity"
+            android:summary="@string/ts_rkp_integrity_not_checked"
+            android:selectable="false" />
+
+        <Preference
+            android:key="ts_rkp_conflicts"
+            android:title="@string/ts_rkp_conflicts"
+            android:summary="@string/ts_rkp_conflict_unavailable"
+            android:selectable="false" />
+
+        <Preference
+            android:key="ts_rkp_diagnostics"
+            android:title="@string/ts_rkp_diagnostics"
+            android:summary="@string/ts_rkp_diagnostics_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory
