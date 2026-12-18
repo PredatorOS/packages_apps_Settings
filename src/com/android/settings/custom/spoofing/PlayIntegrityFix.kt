@@ -43,6 +43,11 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
 
     private enum class PifChannel { LATEST_RELEASE, CANARY }
 
+    internal sealed class PifFetchResult {
+        data class Success(val model: String, val pifData: JSONObject) : PifFetchResult()
+        data class Error(val message: String) : PifFetchResult()
+    }
+
     private val importLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -702,11 +707,6 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             val model: String,
             val otaUrl: String,
         )
-
-        internal sealed class PifFetchResult {
-            data class Success(val model: String, val pifData: JSONObject) : PifFetchResult()
-            data class Error(val message: String) : PifFetchResult()
-        }
 
         /**
          * Scrapes Google's developer site (both main beta and newest QPR download-ota pages) to
